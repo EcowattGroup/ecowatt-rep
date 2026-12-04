@@ -1,34 +1,93 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>إيكوواط — رأيك يهمّنا</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a246a">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>إيكوواط — تقييم الخدمة</title>
 <style>
-:root{--n:#0a246a;--o:#ff8c00}
-*{box-sizing:border-box}body{margin:0;background:#f1f1ef;font:16px Tahoma,Arial,sans-serif;color:#1f2937}
-header{background:var(--n);color:#fff;padding:16px;text-align:center;border-bottom:4px solid var(--o)}header b{font-size:22px}
-main{max-width:480px;margin:0 auto;padding:16px}.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px #0001;text-align:center}
-.st{display:flex;justify-content:center;gap:6px;direction:ltr;margin:14px 0}.st button{font-size:42px;background:none;border:0;color:#d1d5db;cursor:pointer;padding:0 2px}.st button.on{color:var(--o)}
-textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px;font:15px Tahoma;margin-top:6px}
-.go{display:block;width:100%;border:0;border-radius:10px;padding:14px;font:700 17px Tahoma;background:var(--o);color:#fff;margin-top:12px;cursor:pointer}.go:disabled{opacity:.5}
-.mut{color:#6b7280;font-size:14px}.ok{color:#127a3c;font-weight:700;font-size:18px}.bad{color:#b42318}
-</style></head><body>
-<header><b>إيكوواط</b><div style="font-size:14px;opacity:.9">رأيك يهمّنا</div></header>
-<main><div class="card" id="c"><p class="mut">جارٍ التحميل…</p></div><p class="mut" style="text-align:center;margin-top:12px">لا نطلب منك أي بيانات شخصية.</p></main>
+body{margin:0;background:#f1f1ef;font:16px/1.7 Tahoma,Arial,sans-serif;color:#1f2937;padding:16px;padding-top:calc(16px + env(safe-area-inset-top))}
+.w{max-width:480px;margin:0 auto}
+.hd{background:#0a246a;color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.hd b{font-size:20px;display:block}.hd span{opacity:.85;font-size:14px}
+.c{background:#fff;border-radius:12px;padding:16px;margin:10px 0;box-shadow:0 1px 4px #0002}
+h2{font-size:17px;color:#0a246a;margin:0 0 6px}
+.st{display:flex;flex-direction:row-reverse;justify-content:center;gap:6px;margin:8px 0 2px}
+.st button{border:0;background:none;font-size:42px;line-height:1;color:#d1d5db;cursor:pointer;padding:2px;width:auto;margin:0}
+.st button.on{color:#f59e0b}
+.st button:focus-visible{outline:2px solid #0a246a;border-radius:6px}
+.lb{text-align:center;color:#6b7280;min-height:24px;font-size:14px}
+textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font:15px Tahoma,Arial;resize:vertical}
+.cnt{text-align:left;color:#9ca3af;font-size:12px}
+.send{display:block;width:100%;box-sizing:border-box;border:0;border-radius:10px;padding:14px;font:700 17px Tahoma,Arial;background:#11834a;color:#fff;margin-top:10px;cursor:pointer}
+.send:disabled{opacity:.55;cursor:default}
+.bad{color:#b42318}.ok{color:#127a3c}
+.big{font-size:44px;text-align:center}
+.ft{text-align:center;color:#9ca3af;font-size:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<!-- 20261514: صفحة تقييم العميل (رابط رسالة إغلاق طلب الصيانة). الرابط لمرة واحدة وصالح 14 يوماً (الخادم P16: srv:get / srv:rate). لا تعرض أي بيانات شخصية. -->
+<div class="w">
+ <div class="hd"><b>إيكوواط ECOwatt</b><span>رأيك يساعدنا على تحسين خدمتنا</span></div>
+ <div class="c" id="box"><div id="msg">⏳ جارٍ التحميل…</div></div>
+ <div class="ft">للاستفسار: <span dir="ltr">092933009</span></div>
+</div>
 <script>
-/* ECOwatt 20261300 (hobj) — صفحة تقييم العميل للخدمة (1–5 نجوم). تتصل بالخادم المركزي بأمري srv:get و srv:rate فقط. */
-var URL_='https://script.google.com/macros/s/AKfycbwwgY1U4QpfAV489MkN7rPfemC0sSkN8QTgTh4D8PO5dBkIh6J8TOPBR0s-CswSpiNrPQ/exec';
-var C=document.getElementById('c'),T=(/[#&]t=([a-f0-9]{40})/.exec(location.hash)||[])[1]||'',S=0;
-function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function api(o){return fetch(URL_,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json();});}
-function bad(t){C.innerHTML='<p class="bad">'+E(t)+'</p>';}
-if(!T)bad('الرابط غير صحيح.');else api({action:'srv:get',t:T}).then(function(r){
- if(!r||!r.ok)return bad((r&&r.why)||'الرابط غير صحيح.');
- if(r.answered)return C.innerHTML='<p class="ok">شكراً لك — تم استلام تقييمك مسبقاً 🌟</p>';
- if(r.expired)return bad('انتهت صلاحية هذا الرابط.');
- C.innerHTML='<p>كيف تقيّم <b>'+E(r.label)+'</b> من إيكوواط؟</p><div class="mut">رقم العملية: '+E(r.ref)+'</div><div class="st" id="st">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-v="'+i+'" aria-label="'+i+'">★</button>';}).join('')+'</div><div class="mut" id="lb">اختر عدد النجوم</div><textarea id="cm" rows="3" maxlength="400" placeholder="ملاحظة (اختياري)"></textarea><button class="go" id="go" disabled>إرسال التقييم</button>';
- var L=['','سيئ جداً','سيئ','مقبول','جيد','ممتاز'];
- [].forEach.call(C.querySelectorAll('[data-v]'),function(b){b.onclick=function(){S=+b.getAttribute('data-v');[].forEach.call(C.querySelectorAll('[data-v]'),function(x){x.classList.toggle('on',+x.getAttribute('data-v')<=S);});document.getElementById('lb').textContent=L[S];document.getElementById('go').disabled=false;};});
- document.getElementById('go').onclick=function(){var g=this;g.disabled=true;g.textContent='⏳ جارٍ الإرسال…';
-  api({action:'srv:rate',t:T,score:S,comment:document.getElementById('cm').value}).then(function(x){if(x&&x.ok)C.innerHTML='<p class="ok">'+E(x.msg||'شكراً لك')+' 🌟</p>';else{g.disabled=false;g.textContent='إرسال التقييم';alert((x&&x.why)||'تعذّر الإرسال — أعد المحاولة');}},function(){g.disabled=false;g.textContent='إرسال التقييم';alert('تعذّر الاتصال — تحقق من الإنترنت');});};
-},function(){bad('تعذّر الاتصال — تحقق من الإنترنت وأعد فتح الرابط.');});
-</script></body></html>
+(function () {
+  'use strict';
+  var URL_ = 'https://script.google.com/macros/s/AKfycbwwgY1U4QpfAV489MkN7rPfemC0sSkN8QTgTh4D8PO5dBkIh6J8TOPBR0s-CswSpiNrPQ/exec';
+  var LBL = ['', 'غير راضٍ', 'مقبول', 'جيد', 'جيد جداً', 'ممتاز'];
+  var box = document.getElementById('box');
+  var tok = (String(location.hash || '').match(/[#&]t=([a-f0-9]{40})/) || [])[1] || '';
+  function el(t, a, kids) { var e = document.createElement(t); if (a) Object.keys(a).forEach(function (k) { if (k === 'text') e.textContent = a[k]; else e.setAttribute(k, a[k]); }); (kids || []).forEach(function (k) { e.appendChild(k); }); return e; }
+  function show(icon, text, cls) { box.innerHTML = ''; box.appendChild(el('div', { 'class': 'big', text: icon })); box.appendChild(el('div', { 'class': cls || '', text: text, style: 'text-align:center;font-weight:700' })); }
+  function call(o, tries) {
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+    return fetch(URL_, { method: 'POST', body: JSON.stringify(o), cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(tm); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }, function (e) { clearTimeout(tm); throw e; })
+      .then(function (j) { if (j && j.retry && (tries || 0) < 2) return new Promise(function (ok) { setTimeout(ok, 2500); }).then(function () { return call(o, (tries || 0) + 1); }); return j || {}; });
+  }
+  function form(info) {
+    var score = 0;
+    box.innerHTML = '';
+    box.appendChild(el('h2', { text: 'كيف تقيّم ' + (info.label || 'الخدمة') + ' رقم ' + (info.ref || '') + '؟' }));
+    var st = el('div', { 'class': 'st', role: 'radiogroup', 'aria-label': 'التقييم من 1 إلى 5' }), btns = [];
+    var lb = el('div', { 'class': 'lb', text: 'اختر من 1 إلى 5 نجوم' });
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', 'aria-label': n + ' من 5 — ' + LBL[n], text: '★' });
+      b.onclick = function () { score = n; btns.forEach(function (x, i) { x.className = i < n ? 'on' : ''; x.setAttribute('aria-checked', i + 1 === n ? 'true' : 'false'); }); lb.textContent = n + ' من 5 — ' + LBL[n]; send.disabled = false; };
+      btns.push(b); st.appendChild(b);
+    });
+    box.appendChild(st); box.appendChild(lb);
+    box.appendChild(el('h2', { text: 'اقتراحك لتطوير الخدمة (اختياري)', style: 'margin-top:14px' }));
+    var ta = el('textarea', { maxlength: '400', placeholder: 'اكتب ملاحظتك أو اقتراحك هنا…' }), cnt = el('div', { 'class': 'cnt', text: '0 / 400' });
+    ta.oninput = function () { cnt.textContent = ta.value.length + ' / 400'; };
+    box.appendChild(ta); box.appendChild(cnt);
+    var m = el('div', { 'class': 'bad', style: 'margin-top:8px' });
+    var send = el('button', { type: 'button', 'class': 'send', text: 'إرسال التقييم' }); send.disabled = true;
+    send.onclick = function () {
+      if (!(score >= 1 && score <= 5)) { m.textContent = 'اختر من 1 إلى 5 نجوم'; return; }
+      send.disabled = true; send.textContent = '⏳ جارٍ الإرسال…'; m.textContent = '';
+      call({ action: 'srv:rate', t: tok, score: score, comment: ta.value.trim().slice(0, 400) }).then(function (j) {
+        if (j.ok) { show('🌟', j.msg || 'شكراً لك — إيكوواط تقدّر رأيك', 'ok'); return; }
+        if (j.error === 'answered' || j.error === 'too_soon') { show('✅', 'شكراً — تم استلام تقييمك مسبقاً', 'ok'); return; }
+        if (j.error === 'expired') { show('⌛', 'انتهت صلاحية رابط التقييم', 'bad'); return; }
+        m.textContent = j.why || 'تعذّر الإرسال، حاول مرة أخرى'; send.disabled = false; send.textContent = 'إرسال التقييم';
+      }, function () { m.textContent = 'تعذّر الاتصال — تأكد من الإنترنت وحاول مرة أخرى'; send.disabled = false; send.textContent = 'إرسال التقييم'; });
+    };
+    box.appendChild(m); box.appendChild(send);
+  }
+  if (!tok) { show('⚠️', 'رابط التقييم غير صحيح', 'bad'); return; }
+  call({ action: 'srv:get', t: tok }).then(function (j) {
+    if (!j.ok) { show(j.error === 'off' ? '⏸' : '⚠️', j.error === 'off' ? 'التقييم غير متاح حالياً' : (j.why || 'رابط التقييم غير صحيح'), 'bad'); return; }
+    if (j.answered) { show('✅', 'شكراً — تم استلام تقييمك مسبقاً', 'ok'); return; }
+    if (j.expired) { show('⌛', 'انتهت صلاحية رابط التقييم', 'bad'); return; }
+    form(j);
+  }, function () { show('📶', 'تعذّر الاتصال — تأكد من الإنترنت ثم أعد فتح الرابط', 'bad'); });
+})();
+</script>
+</body>
+</html>
