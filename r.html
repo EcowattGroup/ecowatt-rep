@@ -58,10 +58,22 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid #cbd5
     var lb = el('div', { 'class': 'lb', text: 'اختر من 1 إلى 5 نجوم' });
     [1, 2, 3, 4, 5].forEach(function (n) {
       var b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', 'aria-label': n + ' من 5 — ' + LBL[n], text: '★' });
-      b.onclick = function () { score = n; btns.forEach(function (x, i) { x.className = i < n ? 'on' : ''; x.setAttribute('aria-checked', i + 1 === n ? 'true' : 'false'); }); lb.textContent = n + ' من 5 — ' + LBL[n]; send.disabled = false; };
+      b.onclick = function () { score = n; btns.forEach(function (x, i) { x.className = i < n ? 'on' : ''; x.setAttribute('aria-checked', i + 1 === n ? 'true' : 'false'); }); lb.textContent = n + ' من 5 — ' + LBL[n]; send.disabled = false; whyB.style.display = info.low && n <= 2 ? 'block' : 'none'; };
       btns.push(b); st.appendChild(b);
     });
     box.appendChild(st); box.appendChild(lb);
+    /* 20261579: أسئلة قصيرة اختيارية من الخادم (P85) وسبب التقييم المنخفض — بلا P85 تبقى الصفحة كما كانت */
+    var QS = Array.isArray(info.qs) ? info.qs.slice(0, 6) : [], ans = QS.map(function () { return 0; });
+    if (QS.length) box.appendChild(el('h2', { text: 'تفاصيل التقييم (اختياري)', style: 'margin-top:14px' }));
+    QS.forEach(function (q, i) {
+      var id = 'q' + i, lab = el('label', { 'for': id, text: q, style: 'flex:1;text-align:right' }), sel = el('select', { id: id, style: 'padding:8px;font-size:15px' });
+      [['0', '—'], ['5', '5 ممتاز'], ['4', '4 جيد جداً'], ['3', '3 جيد'], ['2', '2 مقبول'], ['1', '1 ضعيف']].forEach(function (o) { sel.appendChild(el('option', { value: o[0], text: o[1] })); });
+      sel.onchange = function () { ans[i] = +sel.value; };
+      var row = el('div', { style: 'display:flex;gap:10px;align-items:center;margin:6px 0' }); row.appendChild(lab); row.appendChild(sel); box.appendChild(row);
+    });
+    var why = el('select', { id: 'why', 'aria-label': 'سبب التقييم المنخفض', style: 'width:100%;padding:8px;font-size:15px' }), whyB = el('div', { style: 'display:none;margin-top:10px' });
+    ['ما سبب التقييم؟ (اختياري)', 'تأخر في الرد', 'معلومات غير واضحة', 'طريقة التعامل', 'السعر', 'لم تُحل المشكلة', 'سبب آخر'].forEach(function (t, i) { why.appendChild(el('option', { value: i ? t : '', text: t })); });
+    whyB.appendChild(why); box.appendChild(whyB);
     box.appendChild(el('h2', { text: 'اقتراحك لتطوير الخدمة (اختياري)', style: 'margin-top:14px' }));
     var ta = el('textarea', { maxlength: '400', placeholder: 'اكتب ملاحظتك أو اقتراحك هنا…' }), cnt = el('div', { 'class': 'cnt', text: '0 / 400' });
     ta.oninput = function () { cnt.textContent = ta.value.length + ' / 400'; };
@@ -71,7 +83,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;border:1px solid #cbd5
     send.onclick = function () {
       if (!(score >= 1 && score <= 5)) { m.textContent = 'اختر من 1 إلى 5 نجوم'; return; }
       send.disabled = true; send.textContent = '⏳ جارٍ الإرسال…'; m.textContent = '';
-      call({ action: 'srv:rate', t: tok, score: score, comment: ta.value.trim().slice(0, 400) }).then(function (j) {
+      call({ action: 'srv:rate', t: tok, score: score, comment: ta.value.trim().slice(0, 400), qs: ans, why: score <= 2 ? why.value : '' }).then(function (j) {
         if (j.ok) { show('🌟', j.msg || 'شكراً لك — إيكوواط تقدّر رأيك', 'ok'); return; }
         if (j.error === 'answered' || j.error === 'too_soon') { show('✅', 'شكراً — تم استلام تقييمك مسبقاً', 'ok'); return; }
         if (j.error === 'expired') { show('⌛', 'انتهت صلاحية رابط التقييم', 'bad'); return; }
